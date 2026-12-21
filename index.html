@@ -1,0 +1,335 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Gender reveal envelope</title>
+<meta name="claude:search" content="Interactive gender reveal envelope for a baby. Tap the sealed envelope, the flap opens, a card rises out and a full screen blue or pink reveal appears with confetti. Has a small setup panel to choose boy or girl and add baby's name. Similar to a digital baby announcement or reveal card.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: one centered stage, a paper envelope on a soft ground; reveal is a full-screen color wash. */
+  :root {
+    --ground: #f3efe9;
+    --ink: #3b3430;
+    --ink-soft: #7a6f68;
+    --paper: #e9dccb;
+    --paper-flap: #f1e6d7;
+    --paper-back: #d9c8b2;
+    --card: #fffdf9;
+    --seal: #b9544a;
+    --boy-bg: #bfe0fa;
+    --boy-fg: #12466f;
+    --girl-bg: #f9cfdd;
+    --girl-fg: #7d1f46;
+    --display: "Fraunces", "Georgia", serif;
+    --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    padding-block: 20px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    min-height: 100%;
+    box-sizing: border-box;
+  }
+  .intro { text-align: center; max-width: 30ch; }
+  .intro h1 {
+    font-family: var(--display);
+    font-weight: 600;
+    font-size: clamp(1.7rem, 7vw, 2.4rem);
+    line-height: 1.1;
+    margin: 0 0 8px;
+    text-wrap: balance;
+  }
+  .intro p { margin: 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.5; }
+
+  .stage { width: min(86vw, 360px); perspective: 900px; }
+  .env-btn {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .env-btn:focus-visible { outline: 3px solid var(--seal); outline-offset: 8px; border-radius: 8px; }
+  .env {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    filter: drop-shadow(0 14px 18px rgba(59, 52, 48, 0.18));
+    transition: transform .25s ease;
+  }
+  .env-btn:hover .env:not(.open) { transform: translateY(-3px) rotate(-0.6deg); }
+  .env-back { position: absolute; inset: 0; background: var(--paper-back); border-radius: 6px; }
+  .card {
+    position: absolute;
+    left: 8%; right: 8%; top: 10%; bottom: 6%;
+    background: var(--card);
+    border-radius: 4px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    transition: transform .8s cubic-bezier(.2,.8,.2,1) .55s;
+  }
+  .card span { font-family: var(--display); font-size: 2.4rem; color: var(--seal); line-height: 1; }
+  .card small { display: block; margin-top: 6px; font-size: .8rem; color: var(--ink-soft); letter-spacing: .08em; text-transform: uppercase; }
+  .pocket {
+    position: absolute; inset: 0;
+    background: var(--paper);
+    clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 6px;
+    z-index: 2;
+  }
+  .flap {
+    position: absolute; left: 0; top: 0; width: 100%; height: 56%;
+    background: var(--paper-flap);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .6s ease, z-index 0s .3s;
+    z-index: 3;
+  }
+  .seal {
+    position: absolute; left: 50%; top: 40%;
+    width: 52px; height: 52px; margin-left: -26px;
+    border-radius: 50%;
+    background: var(--seal);
+    z-index: 4;
+    display: grid; place-items: center;
+    color: #fff; font-family: var(--display); font-size: 1.5rem;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .env.open .flap { transform: rotateX(180deg); z-index: 0; }
+  .env.open .seal { opacity: 0; transform: scale(.6); }
+  .env.open .card { transform: translateY(-48%); }
+  .hint { font-size: .95rem; color: var(--ink-soft); text-align: center; margin: 0; }
+
+  .setup-toggle {
+    all: unset;
+    cursor: pointer;
+    font-size: .85rem;
+    color: var(--ink-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding: 6px 4px;
+  }
+  .setup-toggle:focus-visible { outline: 2px solid var(--seal); border-radius: 4px; }
+  .setup {
+    width: min(86vw, 360px);
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    box-sizing: border-box;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 6px 20px rgba(59,52,48,.12);
+  }
+  .setup fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 8px; }
+  .setup legend { font-size: .85rem; color: var(--ink-soft); margin-bottom: 6px; padding: 0; }
+  .choice { flex: 1; position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice label {
+    display: block; text-align: center; padding: 10px 8px; border-radius: 8px;
+    border: 2px solid transparent; font-weight: 700; cursor: pointer;
+  }
+  .choice.b label { background: var(--boy-bg); color: var(--boy-fg); }
+  .choice.g label { background: var(--girl-bg); color: var(--girl-fg); }
+  .choice input:checked + label { border-color: var(--ink); }
+  .choice input:focus-visible + label { outline: 3px solid var(--seal); outline-offset: 2px; }
+  .setup input[type="text"] {
+    font: inherit; padding: 10px 12px; border-radius: 8px; border: 1px solid #d8cfc5;
+    background: #fff; color: var(--ink); width: 100%; box-sizing: border-box;
+  }
+  .setup .save {
+    font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 11px;
+    background: var(--ink); color: var(--card); cursor: pointer;
+  }
+  .setup .note { margin: 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.4; }
+
+  .reveal {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center;
+    padding-block: max(24px, env(safe-area-inset-top, 0px));
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    background: var(--rev-bg);
+    color: var(--rev-fg);
+    opacity: 0;
+    transition: opacity .5s ease;
+  }
+  .reveal.boy { --rev-bg: var(--boy-bg); --rev-fg: var(--boy-fg); }
+  .reveal.girl { --rev-bg: var(--girl-bg); --rev-fg: var(--girl-fg); }
+  .reveal.show { opacity: 1; }
+  .reveal canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .reveal .pre { font-size: 1.1rem; letter-spacing: .12em; text-transform: uppercase; margin: 0; position: relative; }
+  .reveal .big {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(3.4rem, 20vw, 7rem); line-height: 1; margin: 0; position: relative;
+    transform: scale(.7); transition: transform .7s cubic-bezier(.2,1.4,.4,1) .15s;
+  }
+  .reveal.show .big { transform: scale(1); }
+  .reveal .sub { font-size: 1.25rem; margin: 0; position: relative; text-wrap: balance; }
+  .reveal .again {
+    all: unset; position: relative; margin-top: 22px; cursor: pointer; font-weight: 700;
+    padding: 10px 22px; border-radius: 999px; border: 2px solid currentColor;
+  }
+  .reveal .again:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .env, .card, .flap, .seal, .reveal, .reveal .big { transition-duration: .01s !important; transition-delay: 0s !important; }
+  }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;700&display=swap">
+
+<main style="display:contents">
+  <div class="intro">
+    <h1>Ano kaya si Baby?</h1>
+    <p>May sulat sa loob. Buksan mo para malaman.</p>
+  </div>
+
+  <div class="stage">
+    <button class="env-btn" id="envBtn" type="button" aria-label="Buksan ang envelope">
+      <div class="env" id="env">
+        <div class="env-back"></div>
+        <div class="card"><div><span>?</span><small>Para sa inyo</small></div></div>
+        <div class="pocket"></div>
+        <div class="flap"></div>
+        <div class="seal" aria-hidden="true">&hearts;</div>
+      </div>
+    </button>
+  </div>
+  <p class="hint">I-tap ang envelope</p>
+
+  <button class="setup-toggle" id="setupToggle" type="button" aria-expanded="false" aria-controls="setup">Itakda ang sagot</button>
+  <form class="setup" id="setup" hidden>
+    <fieldset>
+      <legend>Ano si Baby?</legend>
+      <div class="choice b"><input type="radio" name="g" id="gBoy" value="boy"><label for="gBoy">Lalaki</label></div>
+      <div class="choice g"><input type="radio" name="g" id="gGirl" value="girl"><label for="gGirl">Babae</label></div>
+    </fieldset>
+    <div>
+      <label for="babyName" style="font-size:.85rem;color:var(--ink-soft)">Pangalan ni Baby (optional)</label>
+      <input type="text" id="babyName" maxlength="30" autocomplete="off">
+    </div>
+    <button class="save" type="submit">I-save</button>
+    <p class="note">Itakda muna bago ipakita sa iba. Naka-save lang ito sa browser na ito.</p>
+  </form>
+</main>
+
+<div class="reveal" id="reveal" hidden role="dialog" aria-live="polite" aria-label="Resulta">
+  <canvas id="confetti"></canvas>
+  <p class="pre">Congratulations!</p>
+  <p class="big" id="revBig"></p>
+  <p class="sub" id="revSub"></p>
+  <button class="again" id="again" type="button">Isara</button>
+</div>
+
+<script>
+(function () {
+  var cfg = { gender: 'boy', name: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem('reveal-cfg') || 'null');
+    if (saved && (saved.gender === 'boy' || saved.gender === 'girl')) cfg = saved;
+  } catch (e) {}
+
+  var $ = function (id) { return document.getElementById(id); };
+  var env = $('env'), reveal = $('reveal'), setup = $('setup');
+  var timer = null;
+
+  function syncForm() {
+    $('gBoy').checked = cfg.gender === 'boy';
+    $('gGirl').checked = cfg.gender === 'girl';
+    $('babyName').value = cfg.name || '';
+  }
+  syncForm();
+
+  $('setupToggle').addEventListener('click', function () {
+    var open = setup.hidden;
+    setup.hidden = !open;
+    this.setAttribute('aria-expanded', String(open));
+  });
+  setup.addEventListener('submit', function (e) {
+    e.preventDefault();
+    cfg = { gender: $('gGirl').checked ? 'girl' : 'boy', name: $('babyName').value.trim() };
+    try { localStorage.setItem('reveal-cfg', JSON.stringify(cfg)); } catch (err) {}
+    setup.hidden = true;
+    $('setupToggle').setAttribute('aria-expanded', 'false');
+    $('setupToggle').textContent = 'Naitakda na. Baguhin ulit';
+  });
+
+  function openEnvelope() {
+    if (env.classList.contains('open')) return;
+    env.classList.add('open');
+    timer = setTimeout(showReveal, 1700);
+  }
+  $('envBtn').addEventListener('click', openEnvelope);
+
+  function showReveal() {
+    var boy = cfg.gender === 'boy';
+    reveal.className = 'reveal ' + (boy ? 'boy' : 'girl');
+    $('revBig').textContent = boy ? "It's a Boy!" : "It's a Girl!";
+    $('revSub').textContent = cfg.name
+      ? 'Welcome sa mundo, ' + cfg.name + '!'
+      : (boy ? 'Lalaki si Baby!' : 'Babae si Baby!');
+    reveal.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { reveal.classList.add('show'); }); });
+    startConfetti(boy);
+    $('again').focus();
+  }
+
+  $('again').addEventListener('click', function () {
+    reveal.classList.remove('show');
+    stopConfetti();
+    setTimeout(function () {
+      reveal.hidden = true;
+      env.classList.remove('open');
+      $('envBtn').focus();
+    }, 400);
+  });
+
+  var raf = null;
+  function stopConfetti() { if (raf) cancelAnimationFrame(raf); raf = null; }
+  function startConfetti(boy) {
+    stopConfetti();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    var cv = $('confetti'), ctx = cv.getContext('2d');
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var palette = boy
+      ? ['#3b9be0', '#ffffff', '#12466f', '#ffd36b', '#8ec5ff']
+      : ['#e8608f', '#ffffff', '#7d1f46', '#ffd36b', '#f6a5c0'];
+    var parts = [];
+    for (var i = 0; i < 150; i++) {
+      parts.push({
+        x: Math.random() * w, y: -20 - Math.random() * h * 0.6,
+        vx: (Math.random() - .5) * 2.2, vy: 1.8 + Math.random() * 3,
+        s: 5 + Math.random() * 7, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3,
+        c: palette[(Math.random() * palette.length) | 0]
+      });
+    }
+    var start = performance.now();
+    (function frame(t) {
+      ctx.clearRect(0, 0, w, h);
+      var elapsed = t - start, alive = 0;
+      parts.forEach(function (p) {
+        p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vx += Math.sin(p.y / 40) * .02;
+        if (p.y < h + 20) alive++;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        ctx.restore();
+      });
+      if (alive && elapsed < 7000) raf = requestAnimationFrame(frame);
+    })(start);
+  }
+})();
+</script>
+
+</body></html>
