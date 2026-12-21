@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Gender reveal envelope</title>
-<meta name="claude:search" content="Interactive gender reveal envelope for a baby. Tap the sealed envelope, the flap opens, a card rises out and a full screen blue or pink reveal appears with confetti. Has a small setup panel to choose boy or girl and add baby's name. Similar to a digital baby announcement or reveal card.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="jhmkbry:search" content="Interactive gender reveal envelope for a baby. Tap the sealed envelope, the flap opens, a card rises out and a full screen blue or pink reveal appears with confetti. Has a small setup panel to choose boy or girl and add baby's name. Similar to a digital baby announcement or reveal card.">
+<meta name="jhmkbry:viewport-fit-sides" content="cover">
 <style>
   /* Layout: one centered stage, a paper envelope on a soft ground; reveal is a full-screen color wash. */
   :root {
@@ -205,20 +205,6 @@
   </div>
   <p class="hint">I-tap ang envelope</p>
 
-  <button class="setup-toggle" id="setupToggle" type="button" aria-expanded="false" aria-controls="setup">Itakda ang sagot</button>
-  <form class="setup" id="setup" hidden>
-    <fieldset>
-      <legend>Ano si Baby?</legend>
-      <div class="choice b"><input type="radio" name="g" id="gBoy" value="boy"><label for="gBoy">Lalaki</label></div>
-      <div class="choice g"><input type="radio" name="g" id="gGirl" value="girl"><label for="gGirl">Babae</label></div>
-    </fieldset>
-    <div>
-      <label for="babyName" style="font-size:.85rem;color:var(--ink-soft)">Pangalan ni Baby (optional)</label>
-      <input type="text" id="babyName" maxlength="30" autocomplete="off">
-    </div>
-    <button class="save" type="submit">I-save</button>
-    <p class="note">Itakda muna bago ipakita sa iba. Naka-save lang ito sa browser na ito.</p>
-  </form>
 </main>
 
 <div class="reveal" id="reveal" hidden role="dialog" aria-live="polite" aria-label="Resulta">
@@ -231,36 +217,12 @@
 
 <script>
 (function () {
+  // Itakda dito ang sagot: 'boy' o 'girl'. Pangalan ay optional.
   var cfg = { gender: 'boy', name: '' };
-  try {
-    var saved = JSON.parse(localStorage.getItem('reveal-cfg') || 'null');
-    if (saved && (saved.gender === 'boy' || saved.gender === 'girl')) cfg = saved;
-  } catch (e) {}
 
   var $ = function (id) { return document.getElementById(id); };
-  var env = $('env'), reveal = $('reveal'), setup = $('setup');
+  var env = $('env'), reveal = $('reveal');
   var timer = null;
-
-  function syncForm() {
-    $('gBoy').checked = cfg.gender === 'boy';
-    $('gGirl').checked = cfg.gender === 'girl';
-    $('babyName').value = cfg.name || '';
-  }
-  syncForm();
-
-  $('setupToggle').addEventListener('click', function () {
-    var open = setup.hidden;
-    setup.hidden = !open;
-    this.setAttribute('aria-expanded', String(open));
-  });
-  setup.addEventListener('submit', function (e) {
-    e.preventDefault();
-    cfg = { gender: $('gGirl').checked ? 'girl' : 'boy', name: $('babyName').value.trim() };
-    try { localStorage.setItem('reveal-cfg', JSON.stringify(cfg)); } catch (err) {}
-    setup.hidden = true;
-    $('setupToggle').setAttribute('aria-expanded', 'false');
-    $('setupToggle').textContent = 'Naitakda na. Baguhin ulit';
-  });
 
   function openEnvelope() {
     if (env.classList.contains('open')) return;
